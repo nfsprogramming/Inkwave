@@ -1,0 +1,55 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Verify JavaScript syntax
+        run: npm run check
+
+      - name: Package release archive
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          mkdir -p dist/stage
+          cp server.js package.json package-lock.json .env.example README.md LICENSE dist/stage/
+          cp -r public dist/stage/
+          (cd dist/stage && zip -r "../inkwave-${TAG}.zip" .)
+          tar -czf "dist/inkwave-${TAG}.tar.gz" -C dist/stage .
+          (cd dist && sha256sum "inkwave-${TAG}.zip" "inkwave-${TAG}.tar.gz" > checksums.txt)
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists; skipping creation."
+          else
+            gh release create "$TAG" \
+              "dist/inkwave-${TAG}.zip" \
+              "dist/inkwave-${TAG}.tar.gz" \
+              dist/checksums.txt \
+              --title "InkWave ${TAG}" \
+              --generate-notes
+          fi

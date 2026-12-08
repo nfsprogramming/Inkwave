@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>InkWave</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700&family=Unbounded:wght@700&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0 }
+body { font-family: Manrope, sans-serif; color: #fff; min-height: 100vh; padding: 20px; line-height: 1.6;
+  background: linear-gradient(135deg, #07306b, #6a1fc2 55%, #e0366f) fixed }
+h1, h2 { font-family: Unbounded, sans-serif; line-height: 1.3 }
+nav, main, #msg { max-width: 720px; margin: 0 auto 18px }
+nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
+nav h1 { margin-right: auto }
+nav h1::before { content: "✒️"; display: inline-block; margin-right: 8px; animation: float 3s ease-in-out infinite }
+@keyframes float { 50% { transform: translateY(-8px) } }
+@media (prefers-reduced-motion: reduce) { nav h1::before { animation: none } }
+button, input, textarea { font: inherit; border: 0; border-radius: 12px; padding: 10px 14px; background: #fff; color: #1c0b40; width: 100% }
+button { width: auto; background: #ffd23f; font-weight: 700; cursor: pointer }
+:focus-visible { outline: 3px solid #5ef2ff }
+article { background: #ffffff22; border-radius: 24px; padding: 22px; margin-bottom: 16px; overflow-wrap: anywhere }
+.body { white-space: pre-wrap; margin: 10px 0 }
+form { display: grid; gap: 10px; margin: 12px 0 24px; justify-items: start }
+</style>
+</head>
+<body>
+<nav><h1>InkWave</h1></nav>
+<p id="msg" role="alert"></p>
+<main id="view"></main>
+<script src="app.js"></script>
+</body>
+</html>
